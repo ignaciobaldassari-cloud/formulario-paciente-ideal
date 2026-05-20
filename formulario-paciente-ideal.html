@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descubrimiento de Paciente Ideal — Growth Dental Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #18181b;
+      --primary-hover: #3f3f46;
+      --primary-glow: rgba(24, 24, 27, 0.08);
+      --secondary: #18181b;
+      --secondary-hover: #3f3f46;
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #18181b;
+      --radius: 16px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ─────────────────────────── */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 28px;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .logo em { font-style: normal; color: var(--secondary); }
+
+    .progress-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ── Main ───────────────────────────── */
+    .main {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 96px 16px 48px;
+    }
+
+    /* ── Screens ────────────────────────── */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 660px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.anim-right { animation: slideRight 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+    .screen.anim-left  { animation: slideLeft  0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(52px); }
+      to   { opacity: 1; transform: translateX(0);    }
+    }
+    @keyframes slideLeft {
+      from { opacity: 0; transform: translateX(-52px); }
+      to   { opacity: 1; transform: translateX(0);     }
+    }
+
+    /* ── Card ───────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 48px 52px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Cover ──────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f4f4f5;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 26px;
+    }
+
+    .cover-title {
+      font-size: clamp(30px, 5.5vw, 44px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -1.2px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .cover-sub {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    .cover-body {
+      font-size: 14.5px;
+      line-height: 1.78;
+      color: #52525b;
+      background: #fafafa;
+      border-left: 2px solid #d4d4d8;
+      border-radius: 0 10px 10px 0;
+      padding: 20px 22px;
+      margin-bottom: 36px;
+      white-space: pre-line;
+    }
+
+    /* ── Question ───────────────────────── */
+    .patient-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f4f4f5;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .q-step {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .q-label {
+      font-size: clamp(19px, 3.2vw, 26px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .q-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-style: italic;
+    }
+
+    /* ── Inputs ─────────────────────────── */
+    .field {
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 13px 18px;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 15.5px;
+      color: var(--text);
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+      background: #fff;
+    }
+
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    textarea { min-height: 130px; }
+
+    /* ── Radio ──────────────────────────── */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 18px;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      background: #fafafa;
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .radio-opt:hover {
+      border-color: #a1a1aa;
+      background: #f4f4f5;
+    }
+
+    .radio-opt.selected {
+      border-color: var(--primary);
+      background: #f4f4f5;
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .radio-opt input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+      pointer-events: none;
+    }
+
+    .radio-opt-text {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .other-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+    .other-wrap.on { display: block; }
+
+    /* ── Error ──────────────────────────── */
+    .err {
+      font-size: 12.5px;
+      color: #dc2626;
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    .err.on { display: flex; }
+
+    /* ── Nav ────────────────────────────── */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    .nav-spacer { flex: 1; }
+
+    /* ── Buttons ────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 13px 26px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      letter-spacing: -0.1px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: #a1a1aa;
+      color: var(--text);
+      background: #f4f4f5;
+    }
+
+    .btn-success {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .btn-success:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+
+    .btn-lg {
+      padding: 15px 34px;
+      font-size: 16px;
+    }
+
+    /* ── Final ──────────────────────────── */
+    .final-icon {
+      font-size: 58px;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .final-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      margin-bottom: 14px;
+    }
+
+    .final-body {
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .final-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Resume banner ──────────────────── */
+    .resume-banner {
+      background: #f4f4f5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .resume-banner button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .resume-banner button:hover { background: var(--primary-hover); }
+
+    /* ── Responsive ─────────────────────── */
+    @media (max-width: 640px) {
+      .card { padding: 28px 22px; }
+      .header-row { padding: 11px 16px; }
+      .progress-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────── -->
+<header class="header">
+  <div class="header-row">
+    <div class="logo">Growth Dental <em>Systems</em></div>
+    <div class="progress-meta" id="progressMeta"></div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<!-- ── Main ──────────────────────── -->
+<main class="main">
+
+  <!-- Screen 0 — Portada -->
+  <div class="screen active" id="screen-0">
+    <div class="card">
+      <div id="resumeBanner" class="resume-banner" style="display:none">
+        <span>📋 Tenés respuestas guardadas de una sesión anterior.</span>
+        <button onclick="resumeSession()">Continuar donde dejé</button>
+      </div>
+      <div class="badge">Growth Dental Systems</div>
+      <h1 class="cover-title">Descubrimiento de<br>Paciente Ideal</h1>
+      <p class="cover-sub">Análisis estratégico para potenciar tu clínica</p>
+      <div class="cover-body">Hola Doctor, este formulario es parte de un análisis estratégico que vamos a hacer juntos para entender mejor el perfil de tus pacientes y potenciar la comunicación de tu clínica.
+
+Antes de empezar, te pedimos que revises tu sistema (Excel, agenda o software de gestión) y selecciones a 5 pacientes representativos de los últimos 6 a 12 meses. Idealmente, pacientes que hayan realizado tratamientos completos y que consideres referentes de tu cartera.
+
+Vas a responder 12 preguntas por cada uno de los 5 pacientes. Tiempo estimado: 20 a 25 minutos.
+
+Cuando estés listo, hacé clic en Comenzar.</div>
+      <button class="btn btn-primary btn-lg" onclick="startForm()">
+        Comenzar <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Screens 1–60 generated by JS -->
+  <div id="qContainer"></div>
+
+  <!-- Screen 61 — Final -->
+  <div class="screen" id="screen-61">
+    <div class="card" style="text-align:center">
+      <span class="final-icon">🎉</span>
+      <h2 class="final-title">¡Listo doctor, gracias por tu tiempo!</h2>
+      <p class="final-body">Hacé clic en el botón para descargar tus respuestas en formato JSON y mandármelas por WhatsApp o email.</p>
+      <div class="final-actions">
+        <button class="btn btn-success btn-lg" onclick="downloadJSON()">
+          ⬇ Descargar respuestas
+        </button>
+        <button class="btn btn-ghost" onclick="goTo(60,'left')">← Revisar</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// Definitions
+// ─────────────────────────────────────────────
+const STORE_KEY  = 'gds_paciente_ideal_v1';
+const STORE_SCR  = 'gds_paciente_ideal_screen';
+
+const QUESTIONS = [
+  {
+    id: 'q1', num: 1,
+    label: 'Nombre o iniciales del paciente',
+    type: 'text', required: true,
+    placeholder: 'Ej: M.R.'
+  },
+  {
+    id: 'q2', num: 2,
+    label: 'Edad',
+    type: 'number', required: true,
+    placeholder: 'Ej: 42'
+  },
+  {
+    id: 'q3', num: 3,
+    label: 'Género',
+    type: 'radio', required: true,
+    options: ['Masculino','Femenino','Otro']
+  },
+  {
+    id: 'q4', num: 4,
+    label: 'Ocupación',
+    type: 'text', required: true,
+    placeholder: 'Ej: Contador, ama de casa, comerciante…'
+  },
+  {
+    id: 'q5', num: 5,
+    label: 'Estado civil / ¿tiene hijos?',
+    type: 'text', required: false,
+    placeholder: 'Ej: Casada, 2 hijos'
+  },
+  {
+    id: 'q6', num: 6,
+    label: '¿Cuánto tiempo lleva como paciente tuyo?',
+    type: 'text', required: false,
+    placeholder: 'Ej: 2 años'
+  },
+  {
+    id: 'q7', num: 7,
+    label: '¿Cuál fue el problema concreto que tenía cuando llegó?',
+    type: 'textarea', required: true,
+    hint: 'En sus palabras, no técnico.',
+    placeholder: 'Ej: "Le dolía una muela y tenía vergüenza de sonreír en fotos…"'
+  },
+  {
+    id: 'q8', num: 8,
+    label: '¿Qué le preocupaba más?',
+    type: 'radio', required: true,
+    options: ['Estética','Función','Dolor','Autoestima','Otro'],
+    hasOther: true
+  },
+  {
+    id: 'q9', num: 9,
+    label: '¿Qué tratamiento(s) terminó haciendo y cuánto facturó en total?',
+    type: 'textarea', required: false,
+    placeholder: 'Ej: Blanqueamiento + carillas. Total facturado: $18,000 MXN'
+  },
+  {
+    id: 'q10', num: 10,
+    label: '¿Cómo llegó a tu clínica?',
+    type: 'radio', required: true,
+    options: ['Publicidad','Referido','Google','Redes sociales','Otro']
+  },
+  {
+    id: 'q11', num: 11,
+    label: '¿Te recomendó a alguien? ¿Cuántas personas aproximadamente?',
+    type: 'text', required: false,
+    placeholder: 'Ej: Sí, 3 personas / No que yo sepa'
+  },
+  {
+    id: 'q12', num: 12,
+    label: '¿Por qué te eligió a vos y no a otra clínica?',
+    type: 'textarea', required: false,
+    hint: 'Lo que él/ella te dijo.',
+    placeholder: 'Ej: "Me dijo que su vecina le recomendó mucho la atención…"'
+  }
+];
+
+// ─────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────
+let currentScreen = 0;
+let answers = loadAnswers();
+
+// ─────────────────────────────────────────────
+// Build question screens
+// ─────────────────────────────────────────────
+function buildScreens() {
+  let html = '';
+  for (let p = 1; p <= 5; p++) {
+    for (let qi = 0; qi < 12; qi++) {
+      const sIdx = (p - 1) * 12 + qi + 1;
+      const q    = QUESTIONS[qi];
+      const key  = `p${p}_${q.id}`;
+      const val  = answers[key] || '';
+      const isLast = (sIdx === 60);
+
+      html += `
+<div class="screen" id="screen-${sIdx}">
+  <div class="card">
+    <div class="patient-tag">Paciente ${p} de 5</div>
+    <div class="q-step">Pregunta ${q.num} de 12</div>
+    <h2 class="q-label">${esc(q.label)}</h2>
+    ${q.hint ? `<p class="q-hint">${esc(q.hint)}</p>` : ''}
+    <div class="field">
+      ${buildInput(q, key, val)}
+    </div>
+    <div class="err" id="err-${sIdx}">⚠ Este campo es obligatorio para continuar.</div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="navBack(${sIdx})">← Atrás</button>
+      <div class="nav-spacer"></div>
+      <button class="btn btn-primary" onclick="navNext(${sIdx})">
+        ${isLast ? 'Finalizar ✓' : 'Siguiente →'}
+      </button>
+    </div>
+  </div>
+</div>`;
+    }
+  }
+
+  const container = document.getElementById('qContainer');
+  container.innerHTML = html;
+
+  // Attach radio click listeners
+  container.querySelectorAll('.radio-opt').forEach(opt => {
+    opt.addEventListener('click', () => handleRadioClick(opt));
+  });
+}
+
+function buildInput(q, key, val) {
+  switch (q.type) {
+    case 'text':
+      return `<input type="text" id="inp-${key}"
+        placeholder="${esc(q.placeholder || '')}"
+        value="${esc(val)}"
+        oninput="save('${key}', this.value)">`;
+
+    case 'number':
+      return `<input type="number" id="inp-${key}" min="1" max="120"
+        placeholder="${esc(q.placeholder || '')}"
+        value="${esc(val)}"
+        oninput="save('${key}', this.value)">`;
+
+    case 'textarea':
+      return `<textarea id="inp-${key}"
+        placeholder="${esc(q.placeholder || '')}"
+        oninput="save('${key}', this.value)">${esc(val)}</textarea>`;
+
+    case 'radio': {
+      const optHtml = q.options.map(o => {
+        const checked = val === o;
+        return `<label class="radio-opt${checked ? ' selected' : ''}">
+          <input type="radio" name="${key}" value="${esc(o)}" ${checked ? 'checked' : ''}>
+          <span class="radio-opt-text">${esc(o)}</span>
+        </label>`;
+      }).join('');
+
+      let otherHtml = '';
+      if (q.hasOther) {
+        const otherVal = answers[key + '_other'] || '';
+        const otherVis = val === 'Otro' ? ' on' : '';
+        otherHtml = `
+<div class="other-wrap${otherVis}" id="other-${key}">
+  <input type="text" placeholder="Especificá cuál…"
+    value="${esc(otherVal)}"
+    oninput="save('${key}_other', this.value)">
+</div>`;
+      }
+
+      return `<div class="radio-group">${optHtml}</div>${otherHtml}`;
+    }
+  }
+  return '';
+}
+
+// ─────────────────────────────────────────────
+// Radio interaction
+// ─────────────────────────────────────────────
+function handleRadioClick(opt) {
+  const radio = opt.querySelector('input[type="radio"]');
+  if (!radio) return;
+  const name = radio.name;
+
+  // Deselect group
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+    r.closest('.radio-opt').classList.remove('selected');
+  });
+
+  radio.checked = true;
+  opt.classList.add('selected');
+
+  // "Otro" text reveal
+  const otherWrap = document.getElementById('other-' + name);
+  if (otherWrap) {
+    if (radio.value === 'Otro') {
+      otherWrap.classList.add('on');
+    } else {
+      otherWrap.classList.remove('on');
+      const otherInput = otherWrap.querySelector('input');
+      if (otherInput) { otherInput.value = ''; save(name + '_other', ''); }
+    }
+  }
+
+  save(name, radio.value);
+}
+
+// ─────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────
+function startForm() { goTo(1, 'right'); }
+
+function navNext(sIdx) {
+  const errEl = document.getElementById('err-' + sIdx);
+  if (!validateScreen(sIdx)) {
+    errEl.classList.add('on');
+    return;
+  }
+  errEl.classList.remove('on');
+  goTo(sIdx < 60 ? sIdx + 1 : 61, 'right');
+}
+
+function navBack(sIdx) {
+  goTo(sIdx > 1 ? sIdx - 1 : 0, 'left');
+}
+
+function resumeSession() {
+  const saved = parseInt(sessionScrLoad(), 10);
+  if (saved > 0 && saved <= 61) goTo(saved, 'right');
+}
+
+function goTo(idx, dir) {
+  const prev = document.getElementById('screen-' + currentScreen);
+  const next = document.getElementById('screen-' + idx);
+  if (!next) return;
+
+  if (prev) prev.classList.remove('active', 'anim-right', 'anim-left');
+
+  currentScreen = idx;
+  next.classList.add('active', dir === 'right' ? 'anim-right' : 'anim-left');
+  setTimeout(() => next.classList.remove('anim-right', 'anim-left'), 420);
+
+  sessionScrSave(idx);
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────
+// Validation
+// ─────────────────────────────────────────────
+function validateScreen(sIdx) {
+  const p    = Math.ceil(sIdx / 12);
+  const qIdx = (sIdx - 1) % 12;
+  const q    = QUESTIONS[qIdx];
+  if (!q.required) return true;
+  const val = answers[`p${p}_${q.id}`] || '';
+  return val.trim() !== '';
+}
+
+// ─────────────────────────────────────────────
+// Progress
+// ─────────────────────────────────────────────
+function updateProgress() {
+  const fill = document.getElementById('progressFill');
+  const meta = document.getElementById('progressMeta');
+
+  if (currentScreen === 0) {
+    fill.style.width = '0%';
+    meta.textContent = '';
+    return;
+  }
+  if (currentScreen === 61) {
+    fill.style.width = '100%';
+    meta.textContent = 'Completado 🎉';
+    return;
+  }
+
+  const pct = Math.round(currentScreen / 60 * 100);
+  fill.style.width = pct + '%';
+  const p = Math.ceil(currentScreen / 12);
+  const q = (currentScreen - 1) % 12 + 1;
+  meta.textContent = `Paciente ${p}/5 · Pregunta ${q}/12 · ${pct}%`;
+}
+
+// ─────────────────────────────────────────────
+// Persistence
+// ─────────────────────────────────────────────
+function save(key, value) {
+  answers[key] = value;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch (_) {}
+}
+
+function loadAnswers() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; }
+}
+
+function sessionScrSave(idx) {
+  try { localStorage.setItem(STORE_SCR, String(idx)); } catch (_) {}
+}
+
+function sessionScrLoad() {
+  try { return localStorage.getItem(STORE_SCR) || '0'; } catch (_) { return '0'; }
+}
+
+// ─────────────────────────────────────────────
+// Export JSON
+// ─────────────────────────────────────────────
+function downloadJSON() {
+  const output = {
+    formulario: 'Descubrimiento de Paciente Ideal',
+    agencia: 'Growth Dental Systems',
+    generado: new Date().toLocaleString('es-MX', { dateStyle: 'full', timeStyle: 'short' }),
+    pacientes: []
+  };
+
+  for (let p = 1; p <= 5; p++) {
+    const obj = { paciente: p, datos: {} };
+    QUESTIONS.forEach(q => {
+      const key = `p${p}_${q.id}`;
+      const val = answers[key] || '';
+      obj.datos[`${q.num}. ${q.label}`] = val;
+      if (q.hasOther && val === 'Otro') {
+        obj.datos[`${q.num}. ${q.label} (detalle)`] = answers[key + '_other'] || '';
+      }
+    });
+    output.pacientes.push(obj);
+  }
+
+  const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `paciente-ideal-gds-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ─────────────────────────────────────────────
+// Utils
+// ─────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;')
+    .replace(/"/g,'&quot;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────
+buildScreens();
+updateProgress();
+
+// Show resume banner if saved answers exist
+const savedScr = parseInt(sessionScrLoad(), 10);
+if (savedScr > 0 && Object.keys(answers).length > 0) {
+  const banner = document.getElementById('resumeBanner');
+  if (banner) banner.style.display = 'flex';
+}
+</script>
+</body>
+</html>
