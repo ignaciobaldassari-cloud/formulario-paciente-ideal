@@ -834,6 +834,15 @@ function downloadJSON() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  // Abrir WhatsApp con mensaje pre-escrito
+  const nombre = answers['p1_q1'] || 'Doctor';
+  const msg = encodeURIComponent(
+    `Hola Ignacio 👋 Completé el formulario de Paciente Ideal de Growth Dental Systems.\n\nTe adjunto el archivo .json con las respuestas de mis 5 pacientes.\n\n📎 Nombre del archivo: paciente-ideal-gds-${new Date().toISOString().slice(0,10)}.json`
+  );
+  setTimeout(() => {
+    window.open(`https://wa.me/59898891886?text=${msg}`, '_blank');
+  }, 800);
 }
 
 // ─────────────────────────────────────────────
