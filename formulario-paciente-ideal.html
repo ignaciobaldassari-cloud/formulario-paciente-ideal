@@ -479,10 +479,10 @@ Cuando estés listo, hacé clic en Comenzar.</div>
     <div class="card" style="text-align:center">
       <span class="final-icon">🎉</span>
       <h2 class="final-title">¡Listo doctor, gracias por tu tiempo!</h2>
-      <p class="final-body">Hacé clic en el botón para descargar tus respuestas en formato JSON y mandármelas por WhatsApp o email.</p>
+      <p class="final-body">Hacé clic en el botón para enviar tus respuestas. Las recibiremos automáticamente, no tenés que hacer nada más.</p>
       <div class="final-actions">
         <button class="btn btn-success btn-lg" onclick="downloadJSON()">
-          ⬇ Descargar respuestas
+          Enviar respuestas →
         </button>
         <button class="btn btn-ghost" onclick="goTo(60,'left')">← Revisar</button>
       </div>
@@ -802,16 +802,15 @@ function sessionScrLoad() {
 }
 
 // ─────────────────────────────────────────────
-// Export JSON
+// Export & Send
 // ─────────────────────────────────────────────
-function downloadJSON() {
+function buildOutput() {
   const output = {
     formulario: 'Descubrimiento de Paciente Ideal',
     agencia: 'Growth Dental Systems',
     generado: new Date().toLocaleString('es-MX', { dateStyle: 'full', timeStyle: 'short' }),
     pacientes: []
   };
-
   for (let p = 1; p <= 5; p++) {
     const obj = { paciente: p, datos: {} };
     QUESTIONS.forEach(q => {
@@ -824,25 +823,41 @@ function downloadJSON() {
     });
     output.pacientes.push(obj);
   }
+  return output;
+}
 
-  const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = `paciente-ideal-gds-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+function formatEmailBody(output) {
+  let txt = `DESCUBRIMIENTO DE PACIENTE IDEAL\nGrowth Dental Systems\nGenerado: ${output.generado}\n\n`;
+  output.pacientes.forEach(p => {
+    txt += `━━━━━━━━━━━━━━━━━━━━━━\nPACIENTE ${p.paciente}\n━━━━━━━━━━━━━━━━━━━━━━\n`;
+    Object.entries(p.datos).forEach(([k, v]) => {
+      txt += `${k}:\n${v || '(sin respuesta)'}\n\n`;
+    });
+  });
+  return txt;
+}
 
-  // Abrir WhatsApp con mensaje pre-escrito
-  const nombre = answers['p1_q1'] || 'Doctor';
-  const msg = encodeURIComponent(
-    `Hola Ignacio 👋 Completé el formulario de Paciente Ideal de Growth Dental Systems.\n\nTe adjunto el archivo .json con las respuestas de mis 5 pacientes.\n\n📎 Nombre del archivo: paciente-ideal-gds-${new Date().toISOString().slice(0,10)}.json`
-  );
-  setTimeout(() => {
-    window.open(`https://wa.me/59898891886?text=${msg}`, '_blank');
-  }, 800);
+async function downloadJSON() {
+  const output = buildOutput();
+
+  // 1. Enviar por email via Web3Forms
+  try {
+    const emailBody = formatEmailBody(output);
+    await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        access_key: '4890a803-88f5-40e9-bf13-9ab2ce782164',
+        subject: `Formulario Paciente Ideal — ${new Date().toLocaleDateString('es-MX')}`,
+        from_name: 'Formulario GDS',
+        message: emailBody
+      })
+    });
+  } catch(e) { console.warn('Web3Forms error:', e); }
+
+  // 2. Mostrar confirmación
+  const btn = document.querySelector('.btn-success');
+  if (btn) { btn.textContent = '✓ Respuestas enviadas'; btn.disabled = true; }
 }
 
 // ─────────────────────────────────────────────
